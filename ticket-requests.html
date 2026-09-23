@@ -1297,9 +1297,20 @@
 
   var today = new Date().toISOString().slice(0, 10);
   var open = false;
+  var prevApply = null;
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  /* A batch opens the day after the previous batch's apply-by date, which is
+     the same rule that flips it to "On sale now" below. */
+  function opensOn(prev) {
+    var d = new Date(prev + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + 1);
+    return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
+  }
 
   Array.prototype.forEach.call(cards, function (card) {
     var cls, label;
+    var apply = card.getAttribute("data-apply");
     if (card.getAttribute("data-apply") < today) {
       cls = "batch-card--closed";
       label = "Closed";
@@ -1309,8 +1320,9 @@
       open = true;
     } else {
       cls = "batch-card--soon";
-      label = "Not on sale yet";
+      label = prevApply ? "On sale " + opensOn(prevApply) : "Not on sale yet";
     }
+    prevApply = apply;
     card.classList.add(cls);
 
     var head = card.querySelector(".batch-card__head");
